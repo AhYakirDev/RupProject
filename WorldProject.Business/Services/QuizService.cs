@@ -34,9 +34,16 @@ namespace WorldProject.Business.Services
             if (question == null)
                 return false;
 
-            return question.CorrectAnswer.Equals(
-                answer,
-                StringComparison.OrdinalIgnoreCase);
+            // Trim whitespace and compare case-insensitively
+            var normalizedCorrect = question.CorrectAnswer?.Trim().ToLower() ?? "";
+            var normalizedAnswer = answer?.Trim().ToLower() ?? "";
+
+            Console.WriteLine($"[Quiz] Checking answer for Q{questionId}:");
+            Console.WriteLine($"  Expected: '{normalizedCorrect}'");
+            Console.WriteLine($"  Got:      '{normalizedAnswer}'");
+            Console.WriteLine($"  Match: {normalizedCorrect == normalizedAnswer}");
+
+            return normalizedCorrect == normalizedAnswer;
         }
     }
 }

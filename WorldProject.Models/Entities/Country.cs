@@ -20,5 +20,7 @@ namespace WorldProject.Models.Entities
         public string Language { get; set; }
         public string Currency { get; set; }
         public double Area { get; set; }
+        public float Latitude { get; set; }
+        public float Longitude { get; set; }
     }
 }

@@ -27,6 +27,11 @@ namespace WorldProject.Business.Services
             return await _repository.GetByEmailAsync(email);
         }
 
+        public async Task<User?> GetByIdAsync(int userId)
+        {
+            return await _repository.GetByIdAsync(userId);
+        }
+
         public async Task AddUserAsync(User user)
         {
             await _repository.AddAsync(user);

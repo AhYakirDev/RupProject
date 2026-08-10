@@ -10,10 +10,14 @@ namespace WorldProject.Controllers
     public class AdminController : ControllerBase
     {
         private readonly IUserService _userService;
+        private readonly WorldProjectDbContext _context;
 
-        public AdminController(IUserService userService)
+        public AdminController(
+            IUserService userService,
+            WorldProjectDbContext context)
         {
             _userService = userService;
+            _context = context;
         }
 
         [HttpGet("users")]
@@ -44,15 +48,20 @@ namespace WorldProject.Controllers
 
             return Ok("User unlocked");
         }
-        private readonly WorldProjectDbContext _context;
 
-        public AdminController(
-            IUserService userService,
-            WorldProjectDbContext context)
+        [HttpDelete("users/{userId}")]
+        public async Task<IActionResult> DeleteUser(int userId)
         {
-            _userService = userService;
-            _context = context;
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null)
+                return NotFound();
+
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
+
+            return Ok("User deleted");
         }
+
         [HttpGet("statistics")]
         public async Task<IActionResult> GetStatistics()
         {

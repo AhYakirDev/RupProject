@@ -13,6 +13,8 @@ namespace WorldProject.Business.Services
 
         Task<User?> GetByEmailAsync(string email);
 
+        Task<User?> GetByIdAsync(int userId);
+
         Task AddUserAsync(User user);
         Task<bool> SetLockStatusAsync(int userId, bool isLocked);
         Task AddLoginLogAsync(int userId);

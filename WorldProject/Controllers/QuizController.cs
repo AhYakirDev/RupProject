@@ -40,7 +40,7 @@ namespace WorldProject.Controllers
         public async Task<IActionResult> CheckAnswer(int questionId,int userId,string quizType,string answer)
         {
             var isValid = await _attemptService
-                .IsAttemptValidAsync(userId, quizType, 60);
+                .IsAttemptValidAsync(userId, quizType, 600);
 
             if (!isValid)
                 return BadRequest("Quiz time expired");

@@ -18,8 +18,8 @@ namespace WorldProject.Models.Entities
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
-        public User User { get; set; }
+        public User? User { get; set; }
 
-        public Country Country { get; set; }
+        public Country? Country { get; set; }
     }
 }

@@ -2,6 +2,13 @@
 using WorldProject.Business.Services;
 using WorldProject.Models.Entities;
 
+public class CreatePostRequest
+{
+    public int userId { get; set; }
+    public int countryId { get; set; }
+    public string content { get; set; }
+}
+
 namespace WorldProject.Controllers
 {
     [ApiController]
@@ -28,8 +35,16 @@ namespace WorldProject.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Add(Post post)
+        public async Task<IActionResult> Add([FromBody] CreatePostRequest request)
         {
+            var post = new Post
+            {
+                UserId = request.userId,
+                CountryId = request.countryId,
+                Content = request.content,
+                CreatedAt = DateTime.Now
+            };
+
             var added = await _postService.AddAsync(post);
 
             if (!added)

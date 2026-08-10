@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מסביב לעולם</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>🌍</text></svg>" type="image/svg+xml">
+    <!-- Three.js -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <!-- Starfield Background -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <div class="navbar-logo">
+                <span>🌍</span>
+                <span>טסים לחו"ל?</span>
+            </div>
+            <ul class="navbar-tabs">
+                <li><button class="tab-btn active" data-tab="home" onclick="switchTab('home')">בית</button></li>
+                <li><button class="tab-btn" data-tab="countries" onclick="switchTab('countries')">מדינות</button></li>
+                <li><button class="tab-btn" data-tab="journey" onclick="switchTab('journey')">המסע שלי</button></li>
+                <li><button class="tab-btn" data-tab="community" onclick="switchTab('community')">קהילה</button></li>
+                <li><button class="tab-btn" data-tab="quizzes" onclick="switchTab('quizzes')">חידונים</button></li>
+                <li><button class="tab-btn" data-tab="profile" onclick="switchTab('profile')">פרופיל</button></li>
+                <li><button class="tab-btn" data-tab="advanced" onclick="switchTab('advanced')">✨ תכונות מתקדמות</button></li>
+                <li><button class="tab-btn world-flip-tab" onclick="handleWorldFlipClick()">🪙 עולם הרפתקאות</button></li>
+                <li><button class="tab-btn admin-only" data-tab="admin" onclick="switchTab('admin')" style="display:none;">⚙️ מנהל</button></li>
+            </ul>
+            <div class="navbar-auth">
+                <button class="btn-auth" id="authBtn" onclick="showAuthModal()">התחברות</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Home Tab -->
+        <div id="home-tab" class="tab-content active">
+            <div class="hero">
+                <div class="hero-content">
+                    <h1 class="hero-title">טסים לחו"ל?</h1>
+                    <h1 class="hero-title">טסים לחו"ל טסים לחו"ל</h2>
+                    <p class="hero-subtitle">גלה מדינות, תרבויות וגלויות בעולם יחד עם הקהילה</p>
+                    <div class="hero-buttons">
+                        <button class="btn btn-primary" onclick="switchTab('countries')">קח אותי לראות עולם</button>
+                        <button class="btn btn-world-flip" id="startAIAdvisorBtn" onclick="switchTab('advanced')">
+                            ✨ תכונות מתקדמות
+                        </button>
+                    </div>
+                </div>
+                <div class="hero-globe-container" id="homeGlobeContainer">
+                </div>
+            </div>
+        </div>
+
+        <!-- Countries Tab -->
+        <div id="countries-tab" class="tab-content">
+            <div class="explorer-layout">
+                <div class="explorer-sidebar full-width">
+                    <div class="explorer-header">
+                    </div>
+
+                    <div class="countries-grid" id="countriesGrid">
+                        <div class="loading">טוען מדינות...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Journey Tab -->
+        <div id="journey-tab" class="tab-content">
+            <div class="journey-container-main">
+                <h2>המסע שלי</h2>
+                <div id="journeyContent"></div>
+            </div>
+        </div>
+
+        <!-- Community Tab -->
+        <div id="community-tab" class="tab-content">
+            <div class="community-container">
+                <h2>קהילה</h2>
+                <button class="btn btn-primary" onclick="createPost()">+ פוסט חדש</button>
+                <div id="communityContent"></div>
+            </div>
+        </div>
+
+        <!-- Quizzes Tab -->
+        <div id="quizzes-tab" class="tab-content">
+            <div id="quizzesContent" class="quizzes-container"></div>
+        </div>
+
+        <!-- Profile Tab -->
+        <div id="profile-tab" class="tab-content">
+            <div class="profile-container">
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar">👤</div>
+                        <div class="profile-info">
+                            <h2 id="profileName">משתמש אורח</h2>
+                            <p id="profileEmail">לא מחובר</p>
+                        </div>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">חידונים שסיימתם</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">מדינות שביקרתם</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">הנקודות שלי</div>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="btn btn-primary" onclick="handleUpdateProfile()" id="editBtn" style="display:none;">עדכן פרופיל</button>
+                        <button class="btn btn-secondary" id="logoutBtn" onclick="logout()" style="display:none;">התנתקות</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Features Tab -->
+        <div id="advanced-tab" class="tab-content">
+            <div class="advanced-main">
+                <div class="globe-section">
+                    <h2>🌍 גלובוס אינטראקטיבי</h2>
+                    <div class="globe-viewer" id="advancedGlobeContainer"></div>
+                    <p class="globe-instructions">💡 לחץ על כל נקודה כחולה (מדינה) כדי לראות מידע ונ-AI Travel Tips</p>
+                </div>
+
+                <div class="advisor-section">
+                    <h2>🤖 AI Travel Advisor</h2>
+                    <div id="aiAdvisorContent" class="advisor-content">
+                        <p class="placeholder">👈 בחר מדינה מהגלובוס למעלה</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Tab -->
+        <div id="admin-tab" class="tab-content">
+            <div id="adminContent" class="admin-body"></div>
+        </div>
+
+        <!-- ОРЁЛ И РЕШКА Tab -->
+        <div id="worldflip-tab" class="tab-content">
+            <div class="worldflip-container">
+                <div id="worldflipContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Country Detail Modal -->
+    <div id="countryModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Admin Welcome Modal -->
+    <div id="adminWelcomeModal" class="admin-welcome-modal">
+        <div class="admin-welcome-content">
+            <h1>🎛️ כניסת מנהל</h1>
+            <h2 id="welcomeUserName">ברוך בואך אח יקיררר!</h2>
+            <p>יש לך גישה מלאה לפאנל הבקרה של המערכת.</p>
+            <button class="btn btn-primary" onclick="closeAdminWelcome(); switchTab('admin');">
+                כנס לדשבורד
+            </button>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="auth-modal-content">
+            <button class="modal-close" onclick="closeAuthModal()">✕</button>
+            <div id="authBody">
+                <div class="auth-tabs">
+                    <button class="auth-tab-btn active" onclick="switchAuthTab('user')">👤 התחברות משתמש</button>
+                    <button class="auth-tab-btn" onclick="switchAuthTab('admin')">🎛️ גישת מנהל</button>
+                </div>
+
+                <div id="userAuthForm" class="auth-form">
+                    <h2>התחברות משתמש</h2>
+                    <input type="email" id="loginEmail" placeholder="דוא״ל" class="auth-input">
+                    <input type="password" id="loginPassword" placeholder="סיסמה" class="auth-input">
+                    <button class="btn btn-primary full-width" onclick="handleLogin()">התחברות</button>
+                    <p class="auth-toggle">אין לך חשבון? <a onclick="switchAuthMode('register')">הרשם</a></p>
+                </div>
+
+                <div id="adminAuthForm" class="auth-form" style="display:none;">
+                    <h2>🎛️ כניסת מנהל</h2>
+                    <p class="admin-auth-subtitle">הזן את הנתונים האדמיניסטרטיביים שלך</p>
+                    <input type="email" id="adminEmail" placeholder="דוא״ל מנהל" class="auth-input">
+                    <input type="password" id="adminPassword" placeholder="סיסמה מנהל" class="auth-input">
+                    <button class="btn btn-primary full-width" onclick="handleAdminLogin()">גישה לפאנל בקרה</button>
+                    <p class="auth-toggle"><a onclick="switchAuthTab('user')">← חזור להתחברות משתמש</a></p>
+                </div>
+                <div class="auth-form" id="registerForm" style="display:none;">
+                    <h2>יצירת חשבון</h2>
+                    <input type="text" id="registerName" placeholder="שם משתמש" class="auth-input">
+                    <input type="email" id="registerEmail" placeholder="דוא״ל" class="auth-input">
+                    <input type="password" id="registerPassword" placeholder="סיסמה" class="auth-input">
+                    <input type="password" id="registerConfirm" placeholder="אשר סיסמה" class="auth-input">
+                    <button class="btn btn-primary full-width" onclick="handleRegister()">הרשם</button>
+                    <p class="auth-toggle">יש לך חשבון? <a onclick="switchAuthMode('login')">התחבר</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- World Flip Start Screen Modal -->
+    <div id="worldFlipStartModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="worldflip-modal-content">
+            <div class="worldflip-start-screen">
+                <h1 class="worldflip-title">🪙 עולם הרפתקאות 🪙</h1>
+                <p class="worldflip-tagline">הטל • טוס • חקור</p>
+                <p class="worldflip-made-by">בנוי על ידי AhYakir</p>
+
+                <div class="worldflip-divider"></div>
+
+                <p class="worldflip-subtitle">בחר את הקצב שלך:</p>
+
+                <div class="worldflip-modes">
+                    <button class="worldflip-mode-btn" onclick="startSinglePlayer()">
+                        <span class="mode-icon">🧠</span>
+                        <span class="mode-name">משחקון יחיד</span>
+                    </button>
+                    <button class="worldflip-mode-btn coming-soon" disabled>
+                        <span class="mode-icon">👥</span>
+                        <span class="mode-name">מולטיפלייר</span>
+                        <span class="beta-badge">בטא</span>
+                    </button>
+                </div>
+
+                <button class="worldflip-close-btn" onclick="closeWorldFlipStart()">✕</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- World Flip Game Screen -->
+    <div id="worldFlipGameModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="worldflip-game-content">
+            <div id="worldflipGame"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p class="footer-credit">בנוי על ידי <span>AhYakir</span></p>
+    </footer>
+
+    <!-- Quiz Modal (Hidden by default) -->
+    <div id="quizModal" class="modal" style="display: none;">
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/core/config.js"></script>
+    <script src="/js/core/api.js"></script>
+    <script src="/js/ai/groq-advisor.js"></script>
+    <script src="/js/globe/globe-setup.js"></script>
+    <script src="/js/pages/pages.js"></script>
+    <script src="/js/pages/world-flip-handlers.js"></script>
+    <script src="/js/globe/worldAdventureData.js"></script>
+    <script src="/js/core/auth.js"></script>
+    <script src="/js/core/app.js"></script>
+
+    <script>
+        // Setup modal backdrop click handling
+        document.addEventListener('DOMContentLoaded', function() {
+            const countryModal = document.getElementById('countryModal');
+            if (countryModal) {
+                countryModal.addEventListener('click', function(e) {
+                    if (e.target === this || e.target.className === 'modal-backdrop') {
+                        closeModal();
+                    }
+                });
+            }
+
+            const authModal = document.getElementById('authModal');
+            if (authModal) {
+                authModal.addEventListener('click', function(e) {
+                    if (e.target === this || e.target.className === 'modal-backdrop') {
+                        closeAuthModal();
+                    }
+                });
+            }
+
+            // Setup navbar click handlers
+            document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    if (!this.classList.contains('world-flip-tab') && !this.classList.contains('admin-only')) {
+                        switchTab(this.getAttribute('data-tab'));
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
+
